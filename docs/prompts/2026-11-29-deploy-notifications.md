@@ -77,6 +77,11 @@
 
 스크린샷(운영 서비스, 실제 API): [A 목록](assets/2026-11-29-deploy-notifications-a-list.jpg), [A 변경 알림 → 상세](assets/2026-11-29-deploy-notifications-a-detail.jpg), [A 새로고침 후](assets/2026-11-29-deploy-notifications-a-refresh.jpg), [B 빈 목록](assets/2026-11-29-deploy-notifications-b-empty.jpg)
 
+## 정리
+
+- 17:05 관리자가 테스트 행사 128·129를 삭제했다(`DELETE` 204, 상태 `DELETED`, 회원용 상세 404).
+- 회원 A의 테스트 알림 3건은 남아 있다(#3 미읽음).
+
 ## 남은 작업
 
-- 테스트 행사 128·129 삭제(관리자).
+- 미검증 항목(모바일 뷰포트 촬영, 메일 수신함, 다른 언어, 3·7일 전·신청 마감 알림)은 필요하면 별도 이슈로 확인한다.

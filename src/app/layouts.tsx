@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Outlet,
@@ -12,7 +12,7 @@ import { NotificationBell } from '@/features/notifications/ui/notification-bell'
 import { OnboardingProvider } from '@/features/onboarding/onboarding-provider'
 import { currentLanguage } from '@/shared/i18n'
 import {
-  announcementText,
+  createRouteAnnouncer,
   formatDocumentTitle,
   routeTitleKey,
 } from '@/shared/lib/document-title'
@@ -28,9 +28,6 @@ import { LanguageSelect } from '@/shared/ui/language-select'
 import { MobileFrame } from '@/shared/ui/mobile-frame'
 import { TopBar } from '@/shared/ui/top-bar'
 import authTheme from './auth-theme.module.css'
-
-/** How long a route change waits before reading out the new title. */
-const announceDelayMs = 300
 
 export function RootLayout() {
   return (
@@ -57,27 +54,20 @@ function RouteTitleSync() {
   const brand = t('common.brand')
   const screenTitle = titleKey ? t(titleKey) : undefined
   const [announcement, setAnnouncement] = useState('')
-  const previousPath = useRef(pathname)
+  const [announcer] = useState(() =>
+    createRouteAnnouncer({
+      announce: setAnnouncement,
+      readTitle: () => document.title,
+      readBrand: () => i18n.t('common.brand'),
+    }),
+  )
 
   useLayoutEffect(() => {
     document.title = formatDocumentTitle(brand, screenTitle)
   }, [brand, screenTitle, i18n.language, pathname])
 
-  // Reads the title a moment after the route change, once a detail screen or
-  // onboarding step has refined it (lazy screens and cached data settle a
-  // little after the first commit); a slower load reads the screen title.
-  // Clearing first lets the same words be read again: list → detail screens
-  // that share a route title would otherwise stay silent.
-  useEffect(() => {
-    if (previousPath.current === pathname) return
-    previousPath.current = pathname
-    setAnnouncement('')
-    const timer = window.setTimeout(
-      () => setAnnouncement(announcementText(document.title, brand)),
-      announceDelayMs,
-    )
-    return () => window.clearTimeout(timer)
-  }, [pathname, brand])
+  useEffect(() => announcer.route(pathname), [announcer, pathname])
+  useEffect(() => () => announcer.stop(), [announcer])
 
   return (
     <div className="visually-hidden" aria-live="polite" aria-atomic="true">

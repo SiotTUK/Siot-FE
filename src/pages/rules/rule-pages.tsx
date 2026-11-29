@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { chatBackPath } from '@/shared/lib/chat-back'
@@ -96,6 +96,12 @@ export function RuleDetailPage() {
   const { code } = useParams()
   const { rule } = useRule(code ?? '')
   const [copied, setCopied] = useState(false)
+  // #162: the "copied" label goes back after 2 seconds.
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [copied])
 
   const share = async () => {
     const url = window.location.href

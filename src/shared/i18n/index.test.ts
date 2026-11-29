@@ -1,5 +1,17 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import i18n, { currentLanguage } from './index'
+import i18n, { currentLanguage, isLanguage } from './index'
+
+describe('isLanguage', () => {
+  it('accepts the four supported languages', () => {
+    for (const language of ['ko', 'en', 'zh', 'vi'])
+      expect(isLanguage(language)).toBe(true)
+  })
+
+  it('rejects inherited object names and other values (#154)', () => {
+    for (const value of ['toString', 'constructor', '__proto__', 'fr', '', 1])
+      expect(isLanguage(value)).toBe(false)
+  })
+})
 
 describe('currentLanguage', () => {
   afterEach(async () => {

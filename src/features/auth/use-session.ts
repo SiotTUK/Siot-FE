@@ -6,13 +6,7 @@ import {
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { billKeys } from '@/features/bill-translation/api'
-import { scheduleQueryKey } from '@/features/calendar/api'
-import { forgetBillCards } from '@/features/chat/chat-bill-cards'
-import { forgetConversation } from '@/features/chat/chat-entry'
-import { checklistKeys } from '@/features/checklist/api'
 import { eventKeys } from '@/features/events/api'
-import { lifeChangeKeys } from '@/features/life-changes/api'
 import { ApiError, refreshCsrf } from '@/shared/api/client'
 import type { Language, MemberResponse } from '@/shared/api/types'
 import {
@@ -28,7 +22,8 @@ import {
   withdraw,
 } from './api'
 import { returnPath } from './return-path'
-import { captureSessionScope, rotateSessionScope } from './session-scope'
+import { forgetMemberData } from './member-data'
+import { captureSessionScope } from './session-scope'
 
 export function useMe() {
   return useQuery(meQueryOptions)
@@ -90,14 +85,7 @@ export function useStartSession() {
 
   return useCallback(
     async (member: MemberResponse) => {
-      rotateSessionScope(queryClient)
-      forgetConversation()
-      forgetBillCards()
-      queryClient.removeQueries({ queryKey: billKeys.all })
-      queryClient.removeQueries({ queryKey: checklistKeys.all })
-      queryClient.removeQueries({ queryKey: scheduleQueryKey })
-      queryClient.removeQueries({ queryKey: eventKeys.all })
-      queryClient.removeQueries({ queryKey: lifeChangeKeys.all })
+      forgetMemberData(queryClient)
       await refreshCsrfQuietly()
       // The language chosen on F01/top bar right before login wins; otherwise
       // use the account language so it follows the member across devices.
@@ -152,16 +140,11 @@ function useEndSession() {
   const navigate = useNavigate()
   return useCallback(
     async (notice?: SessionLocationState['notice']) => {
-      rotateSessionScope(queryClient)
-      forgetConversation()
-      forgetBillCards()
       // M-06·M-09: logged out, to the main screen. `signedOut` keeps GuestOnly
       // from sending the visitor home while `me` is still being cleared.
       const state: SessionLocationState = { signedOut: true, notice }
       navigate('/', { replace: true, state })
-      queryClient.removeQueries({
-        predicate: (query) => query.queryKey[0] !== meQueryKey[0],
-      })
+      forgetMemberData(queryClient)
       queryClient.setQueryData(meQueryKey, null)
       await refreshCsrfQuietly()
     },

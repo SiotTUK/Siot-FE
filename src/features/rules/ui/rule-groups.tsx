@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigationType,
+  useSearchParams,
+} from 'react-router-dom'
 import { MascotTip } from '@/shared/ui/mascot-tip'
 import { QueryState } from '@/shared/ui/query-state'
 import { Muted, Section } from '@/shared/ui/page'
@@ -26,6 +32,15 @@ export function RuleBrowser() {
   // (router navigation runs in a transition), and the stale value resets the
   // input mid-composition, which breaks Korean IME input (이사 -> ㅇ이잇사).
   const [query, setQuery] = useState(() => params.get('q') ?? '')
+  // #164: typing replaces the URL; any other move to this screen (the bottom
+  // tab, back/forward) brings the input in line with the address.
+  const { key } = useLocation()
+  const navigationType = useNavigationType()
+  const [syncedKey, setSyncedKey] = useState(key)
+  if (key !== syncedKey) {
+    setSyncedKey(key)
+    if (navigationType !== 'REPLACE') setQuery(params.get('q') ?? '')
+  }
   const searching = query.trim().length > 0
   // Older links used `/rules?category=waste`; send them to the category screen.
   const oldCategory = ruleCategories.find(

@@ -57,6 +57,11 @@ export const questions: Record<Question, QuestionSpec> = {
 export const questionOrder = Object.keys(questions) as Question[]
 export const stepCount = 4
 
+/** A question name from an address (M10 `/me/edit/:question`); not "toString" (#154). */
+export function isQuestion(value: unknown): value is Question {
+  return typeof value === 'string' && Object.hasOwn(questions, value)
+}
+
 export function questionByPath(path: string | undefined) {
   return questionOrder.find((question) => questions[question].path === path)
 }

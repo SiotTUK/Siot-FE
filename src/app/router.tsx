@@ -32,7 +32,7 @@ import {
   RootLayout,
   TopBarLayout,
 } from './layouts'
-import { DeferredPage } from './route-feedback'
+import { DeferredPage, RouteErrorPage } from './route-feedback'
 
 const adminScreen = deferredModule(() => import('@/pages/admin/admin-pages'))
 const billScreen = deferredModule(
@@ -57,6 +57,7 @@ const title = (titleKey: string): RouteTitleHandle => ({ titleKey })
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    errorElement: <RouteErrorPage />,
     children: [
       {
         // F01 has the top bar; M02a–d have their own back header (Figma v2).

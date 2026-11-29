@@ -84,8 +84,10 @@ export const chatKeys = {
   conversations: () => [...chatKeys.all, 'conversations'] as const,
   messages: (conversationId: number) =>
     [...chatKeys.all, 'messages', conversationId] as const,
+  /** Suggestions of every language; they follow the member's user type (#160). */
+  allSuggestions: () => [...chatKeys.all, 'suggestions'] as const,
   suggestions: (language: Language) =>
-    [...chatKeys.all, 'suggestions', language] as const,
+    [...chatKeys.allSuggestions(), language] as const,
 }
 
 export function fetchConversations(page: number, size = 20) {

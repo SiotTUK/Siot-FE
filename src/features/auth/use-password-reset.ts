@@ -6,7 +6,7 @@ import {
   meQueryKey,
   validatePasswordResetToken,
 } from './api'
-import { rotateSessionScope } from './session-scope'
+import { forgetMemberData } from './member-data'
 
 /** M02d link check. The token is a secret, so it stays out of the query key. */
 export function usePasswordResetLink(token: string) {
@@ -28,7 +28,8 @@ export function useConfirmPasswordReset() {
   return useMutation({
     mutationFn: confirmPasswordReset,
     onSuccess: async () => {
-      rotateSessionScope(queryClient)
+      // #151: a member logged in on this device leaves nothing behind.
+      forgetMemberData(queryClient)
       queryClient.setQueryData(meQueryKey, null)
       await refreshCsrf().catch(() => undefined)
       navigate('/login', { replace: true, state: { passwordChanged: true } })

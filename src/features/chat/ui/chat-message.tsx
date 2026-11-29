@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import Markdown from 'react-markdown'
+import Markdown, { type Components } from 'react-markdown'
 import { Link } from 'react-router-dom'
 import { formatTime } from '@/shared/i18n/format'
 import { CameraIcon } from '@/shared/ui/icons'
@@ -15,6 +15,15 @@ import { relatedPagePath } from '../related-pages'
 import { groupChatSources, type ChatSource } from './chat-sources'
 import styles from './chat.module.css'
 import { ToroAvatar } from './toro-picture'
+
+/** #163: links in an answer open beside the chat instead of leaving it. */
+const markdownComponents: Components = {
+  a: ({ href, children }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  ),
+}
 
 /** Phone link that keeps digits only, e.g. "031-310-3009" → tel:0313103009. */
 const telHref = (number: string) => `tel:${number.replace(/[^\d+]/g, '')}`
@@ -369,7 +378,11 @@ export function ChatMessage({
       )}
       {answerStatus === 'ANSWERED' ? (
         <div className={styles.markdown}>
-          <Markdown skipHtml disallowedElements={['img']}>
+          <Markdown
+            skipHtml
+            disallowedElements={['img']}
+            components={markdownComponents}
+          >
             {message.content}
           </Markdown>
         </div>

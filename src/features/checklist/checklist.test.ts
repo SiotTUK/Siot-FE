@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/shared/api/client'
 import type { ChecklistItemResponse } from './api'
 import {
+  contactNumbers,
   checklistItemKey,
   deadlineText,
   detailBackPath,
@@ -397,5 +398,39 @@ describe('CHK-08 warnings (#50)', () => {
         item({ code: 'CL-09', dDay: 14, deadline: '2026-12-10' }),
       ])?.code,
     ).toBe('CL-09')
+  })
+})
+
+describe('contactNumbers (#159)', () => {
+  it('links a bare number as before', () => {
+    expect(contactNumbers('1345').map(({ tel }) => tel)).toEqual(['1345'])
+    expect(contactNumbers('1577-1000').map(({ tel }) => tel)).toEqual([
+      '15771000',
+    ])
+    expect(contactNumbers('0313103009').map(({ tel }) => tel)).toEqual([
+      '0313103009',
+    ])
+  })
+
+  it('finds each number in free text instead of joining every digit', () => {
+    expect(
+      contactNumbers('층간소음 이웃사이센터 1661-2642 (평일 09:00~18:00)'),
+    ).toEqual([
+      {
+        name: '층간소음 이웃사이센터',
+        phone: '1661-2642',
+        tel: '16612642',
+        note: '(평일 09:00~18:00)',
+      },
+    ])
+    expect(
+      contactNumbers('출입국 1345 / 시흥시청 031-310-2114').map(
+        ({ tel }) => tel,
+      ),
+    ).toEqual(['1345', '0313102114'])
+  })
+
+  it('gives no link for text without a number', () => {
+    expect(contactNumbers('주민센터에 문의')).toEqual([])
   })
 })

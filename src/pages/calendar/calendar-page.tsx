@@ -106,14 +106,21 @@ function MonthlyCalendar({
   const visibleEntries = selectedDate
     ? all.filter((entry) => isScheduledOn(entry, selectedDate))
     : all
-  const sources = [
-    {
-      query: schedulesQuery,
-      key: 'schedules',
-      error: 'calendar.scheduleError',
-    },
-    { query: eventsQuery, key: 'events', error: 'calendar.eventError' },
-  ] as const
+  // #158: only the APIs the chip shows decide loading, errors and "empty".
+  const sources = (
+    [
+      {
+        query: schedulesQuery,
+        key: 'schedules',
+        error: 'calendar.scheduleError',
+      },
+      { query: eventsQuery, key: 'events', error: 'calendar.eventError' },
+    ] as const
+  ).filter(
+    ({ key }) =>
+      (kind !== 'saved' || key === 'events') &&
+      (kind !== 'todo' || key === 'schedules'),
+  )
   const loaded = sources.every(({ query }) => query.isSuccess)
   const emptyMonth = loaded && !selectedDate && all.length === 0
   // #34: an empty month shows the next schedule ("다음 할 일 · 12월"). Saved

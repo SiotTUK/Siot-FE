@@ -139,6 +139,14 @@
   gap: var(--space-8);
 }
 
+.bottomActions > * {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  padding-block: var(--space-8);
+}
+
 .iconButton {
   display: grid;
   place-items: center;

@@ -122,12 +122,21 @@ export function useSaveGuideTranslation(code: string, language: Language) {
       saveGuideTranslation(code, language, body),
     onSuccess: (saved) => {
       queryClient.setQueryData(adminKeys.guide(code, language), saved)
-      // Saving Korean makes the BE regenerate en/zh/vi (COM-02).
-      if (language === 'ko')
-        return queryClient.invalidateQueries({
-          queryKey: adminKeys.guideAll(code),
-          predicate: ({ queryKey }) => queryKey.at(-1) !== 'ko',
-        })
+      return Promise.all([
+        // Saving Korean makes the BE regenerate en/zh/vi (COM-02), and the
+        // item picker shows Korean titles (#161).
+        language === 'ko' &&
+          queryClient.invalidateQueries({
+            queryKey: adminKeys.guideAll(code),
+            predicate: ({ queryKey }) => queryKey.at(-1) !== 'ko',
+          }),
+        language === 'ko' &&
+          queryClient.invalidateQueries({ queryKey: adminKeys.guides() }),
+        // #161: member screens show this text.
+        ...[checklistKeys.all, lifeChangeKeys.all, ruleKeys.all].map(
+          (queryKey) => queryClient.invalidateQueries({ queryKey }),
+        ),
+      ])
     },
   })
 }

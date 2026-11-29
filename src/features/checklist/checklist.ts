@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import { parseContacts, type RuleContact } from '@/features/rules/rules'
 import { chatBackPath } from '@/shared/lib/chat-back'
 import { ApiError } from '@/shared/api/client'
 import { errorMessage } from '@/shared/i18n/error-message'
@@ -146,6 +147,20 @@ export function optimisticStatus(
 
 export const checklistItemKey = (item: ChecklistItemResponse) =>
   `${item.code}:${item.periodKey}`
+
+/**
+ * Numbers to call in a contact (#159). Free text such as "센터 1661-2642
+ * (평일 09:00~18:00)" gives one per number in it, the way rules split it; a
+ * bare number (1345, 031-310-3009, 0313103009) is one. Other text: none.
+ */
+export function contactNumbers(contact: string): RuleContact[] {
+  const parsed = parseContacts(contact)
+  if (parsed.length > 0) return parsed
+  const bare = contact.trim()
+  return /^\+?\d[\d -]*$/.test(bare)
+    ? [{ name: '', phone: bare, tel: bare.replace(/[^\d+]/g, ''), note: '' }]
+    : []
+}
 
 /** CL-xx checklist item code format. */
 export function isChecklistCode(value: unknown): value is string {

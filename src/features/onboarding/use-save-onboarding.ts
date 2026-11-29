@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { meQueryKey } from '@/features/auth/api'
 import { memberScheduleQueryKey } from '@/features/calendar/api'
+import { chatKeys } from '@/features/chat/api'
 import { checklistKeys } from '@/features/checklist/api'
 import { eventKeys } from '@/features/events/api'
 import { ApiError } from '@/shared/api/client'
@@ -20,6 +21,8 @@ export function useSaveOnboarding() {
         checklistKeys.member(member.id),
         memberScheduleQueryKey(member.id),
         recommendationsKey,
+        // #160: the chat suggests questions by user type.
+        chatKeys.allSuggestions(),
       ]
       return Promise.all(
         affectedKeys.map((queryKey) => {

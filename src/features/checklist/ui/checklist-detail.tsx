@@ -10,6 +10,7 @@ import { Tag } from '@/shared/ui/page'
 import { HeaderAction, ScreenHeader } from '@/shared/ui/screen-header'
 import type { ChecklistItemResponse } from '../api'
 import {
+  contactNumbers,
   deadlineText,
   detailBackPath,
   detailBackState,
@@ -82,6 +83,7 @@ export function ChecklistDetail({
       .catch(() => {})
   }
 
+  const contacts = item.contact ? contactNumbers(item.contact) : []
   const noticeDate = item.noticeChangedAt
     ? formatMonthDay(item.noticeChangedAt.slice(0, 10), language)
     : ''
@@ -228,14 +230,19 @@ export function ChecklistDetail({
           {item.contact && (
             <div>
               <dt>{t('checklist.detail.contact')}</dt>
-              <dd>
-                <a
-                  href={`tel:${item.contact.replace(/[^0-9+]/g, '')}`}
-                  className={styles.telLink}
-                >
-                  ☎ {item.contact}
-                </a>
-              </dd>
+              {contacts.length === 0 ? (
+                <dd>{item.contact}</dd>
+              ) : (
+                contacts.map((contact) => (
+                  <dd key={contact.tel}>
+                    {contact.name && `${contact.name} `}
+                    <a href={`tel:${contact.tel}`} className={styles.telLink}>
+                      ☎ {contact.phone}
+                    </a>
+                    {contact.note && ` ${contact.note}`}
+                  </dd>
+                ))
+              )}
             </div>
           )}
 

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Navigate,
@@ -506,15 +506,23 @@ function ShareButton({ event }: { event: EventDetail }) {
   const url = new URL(`/events/${event.eventId}`, window.location.origin).href
   const [shareStatus, setShareStatus] =
     useState<Awaited<ReturnType<typeof shareEvent>>>()
+  // #162: "copied" goes away after 2 seconds, as on the checklist detail.
+  useEffect(() => {
+    if (shareStatus !== 'copied') return
+    const timer = window.setTimeout(() => setShareStatus(undefined), 2000)
+    return () => window.clearTimeout(timer)
+  }, [shareStatus])
   return (
     <>
       <button
         type="button"
         className={styles.iconButton}
         aria-label={t('events.share')}
-        onClick={async () =>
+        onClick={async () => {
+          // Cleared first, so a second copy is announced again.
+          setShareStatus(undefined)
           setShareStatus(await shareEvent(event.title, url, navigator))
-        }
+        }}
       >
         <ShareIcon />
       </button>
@@ -529,7 +537,10 @@ function ShareButton({ event }: { event: EventDetail }) {
             label={t('events.shareManual')}
             readOnly
             value={url}
+            autoFocus
             onFocus={(e) => e.target.select()}
+            // #162: leaving the field closes the manual copy box.
+            onBlur={() => setShareStatus(undefined)}
           />
         </div>
       )}

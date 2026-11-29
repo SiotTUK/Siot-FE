@@ -22,6 +22,7 @@ import styles from './task-row.module.css'
 export function TaskRow({
   item,
   showLifeChange = true,
+  detailState,
   busy,
   onToggleDone,
   onToggleNotApplicable,
@@ -29,6 +30,11 @@ export function TaskRow({
   item: ChecklistItemResponse
   /** Off on the life change's own screen, where every task has the same chip. */
   showLifeChange?: boolean
+  /**
+   * State of the detail link: F06b passes its path (and the chat it was opened
+   * from), so "‹" on the detail comes back there (#155). Home passes none.
+   */
+  detailState?: { back: string; from?: string }
   busy: boolean
   onToggleDone: () => void
   onToggleNotApplicable: () => void
@@ -103,6 +109,7 @@ export function TaskRow({
         <GuideDetail item={item} placeShown={Boolean(brief && item.place)} />
         <Link
           to={`/home/checklist/${encodeURIComponent(item.code)}`}
+          state={detailState}
           className={styles.detailLink}
         >
           {t('checklist.viewDetail')} ›

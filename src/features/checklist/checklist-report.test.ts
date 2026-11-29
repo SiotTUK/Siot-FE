@@ -8,6 +8,7 @@ import { login } from '@/features/auth/api'
 import { server } from '@/test/setup'
 import {
   checklistReportSchema,
+  quotedTextMaxLength,
   submitChecklistReport,
 } from './checklist-report'
 
@@ -34,6 +35,24 @@ it('validates report schema with quote and valid reason', () => {
     quotedText: '외국인등록 수수료 3만원',
     reason: 'content',
   })
+})
+
+it('limits the quote to the BE length, counted after trimming (#156)', () => {
+  const quote = (length: number) => ` ${'가'.repeat(length)} `
+  expect(
+    checklistReportSchema.safeParse({
+      quotedText: quote(quotedTextMaxLength),
+      reason: 'other',
+    }).success,
+  ).toBe(true)
+  expect(
+    checklistReportSchema
+      .safeParse({
+        quotedText: quote(quotedTextMaxLength + 1),
+        reason: 'other',
+      })
+      .error?.issues.map(({ path, message }) => [path[0], message]),
+  ).toEqual([['quotedText', 'checklist.report.quoteTooLong']])
 })
 
 it('submits checklist report with guideId or guideCode', async () => {
@@ -74,6 +93,13 @@ it('submits checklist report with guideId or guideCode', async () => {
       reason: 'CONTENT',
     },
   ])
+
+  // #156: the BE takes a title of up to 255 characters.
+  await submitChecklistReport(
+    { ...input, targetTitleSnapshot: '가'.repeat(300) },
+    () => true,
+  )
+  expect(bodies[1]).toMatchObject({ targetTitleSnapshot: '가'.repeat(255) })
 })
 
 // Contract tests against the MSW mock (not the real BE).

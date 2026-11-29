@@ -15,8 +15,16 @@ const apiReasons = {
   other: 'OTHER',
 } as const
 
+/** BE `ContentReportRequest` limits (COM-01, #156), as for events and rules. */
+export const quotedTextMaxLength = 2000
+const titleSnapshotMaxLength = 255
+
 export const checklistReportSchema = z.object({
-  quotedText: z.string().trim().min(1, 'checklist.report.quoteRequired'),
+  quotedText: z
+    .string()
+    .trim()
+    .min(1, 'checklist.report.quoteRequired')
+    .max(quotedTextMaxLength, 'checklist.report.quoteTooLong'),
   reason: z.string().pipe(
     z.enum(checklistReportReasons, {
       error: 'checklist.report.reasonRequired',
@@ -40,7 +48,10 @@ export function submitChecklistReport(
     body: {
       guideId: body.guideId ?? undefined,
       guideCode: body.guideCode,
-      targetTitleSnapshot: body.targetTitleSnapshot,
+      targetTitleSnapshot: body.targetTitleSnapshot.slice(
+        0,
+        titleSnapshotMaxLength,
+      ),
       quotedText: body.quotedText,
       language: body.language,
       reason: apiReasons[body.reason],

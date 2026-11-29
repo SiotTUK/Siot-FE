@@ -165,6 +165,8 @@ function TaskOverview({
   const progress = t('checklist.progressDone', { done, total: counted.length })
   const toggle = (item: ChecklistItemResponse, action: MarkAction) =>
     mark.mutate({ item, mark: nextMark(item, action) })
+  // "‹" on a task's detail comes back to this screen, from the list too (#155).
+  const back = `/home/life-changes/${code}`
 
   return (
     <QueryState query={checklist} keepContentOnError={Boolean(checklist.data)}>
@@ -210,7 +212,7 @@ function TaskOverview({
             <FirstTask
               key={checklistItemKey(first)}
               item={first}
-              back={`/home/life-changes/${code}`}
+              back={back}
               chat={chat}
               busy={busy || mark.isSaving(first)}
               onNotApplicable={() => toggle(first, 'toggleNotApplicable')}
@@ -226,6 +228,7 @@ function TaskOverview({
                   <li key={checklistItemKey(item)}>
                     <TaskRow
                       showLifeChange={false}
+                      detailState={{ back, from: chat }}
                       item={item}
                       busy={busy || mark.isSaving(item)}
                       onToggleDone={() => toggle(item, 'toggleDone')}

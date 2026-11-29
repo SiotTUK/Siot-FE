@@ -15,6 +15,7 @@ import { currentLanguage } from '@/shared/i18n'
 import { useDocumentTitle } from '@/shared/lib/document-title'
 import { PageBody, PageLoader } from '@/shared/ui/mobile-frame'
 import { Muted } from '@/shared/ui/page'
+import { QueryState } from '@/shared/ui/query-state'
 import { ScreenHeader } from '@/shared/ui/screen-header'
 
 export function ChecklistDetailPage() {
@@ -28,13 +29,10 @@ export function ChecklistDetailPage() {
 
   const query = useChecklistItem(memberId, language, code)
   const mark = useMarkChecklistItem(memberId, language)
-  useDocumentTitle(query.item?.title, t('checklist.detail.screenTitle'))
+  const item = query.item
+  useDocumentTitle(item?.title, t('checklist.detail.screenTitle'))
 
-  if (query.isPending && !query.data) {
-    return <PageLoader label={t('common.loading')} />
-  }
-
-  if (query.notFound || !query.item) {
+  if (!item) {
     return (
       <>
         <ScreenHeader
@@ -46,7 +44,14 @@ export function ChecklistDetailPage() {
           title={t('checklist.detail.screenTitle')}
         />
         <PageBody>
-          <Muted>{t('checklist.detail.notFound')}</Muted>
+          {/* #152: a failed load offers a retry; "not found" is only a list without the item. */}
+          <QueryState query={query}>
+            {query.notFound ? (
+              <Muted>{t('checklist.detail.notFound')}</Muted>
+            ) : (
+              <PageLoader label={t('common.loading')} />
+            )}
+          </QueryState>
         </PageBody>
       </>
     )
@@ -54,20 +59,14 @@ export function ChecklistDetailPage() {
 
   return (
     <ChecklistDetail
-      item={query.item}
+      item={item}
       memberId={memberId}
       busy={mark.isPending}
       onToggleDone={() =>
-        mark.mutate({
-          item: query.item!,
-          mark: nextMark(query.item!, 'toggleDone'),
-        })
+        mark.mutate({ item, mark: nextMark(item, 'toggleDone') })
       }
       onToggleNotApplicable={() =>
-        mark.mutate({
-          item: query.item!,
-          mark: nextMark(query.item!, 'toggleNotApplicable'),
-        })
+        mark.mutate({ item, mark: nextMark(item, 'toggleNotApplicable') })
       }
     />
   )

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/shared/ui/button'
-import { PageBody, PageLoader } from '@/shared/ui/mobile-frame'
+import { Button, ButtonLink } from '@/shared/ui/button'
+import { MobileFrame, PageBody, PageLoader } from '@/shared/ui/mobile-frame'
 import { FormError, Stack } from '@/shared/ui/page'
 import type { DeferredScreen } from './deferred-module'
 
@@ -32,7 +32,20 @@ export function DeferredPage({ screen }: { screen: DeferredScreen }) {
   return <Component />
 }
 
-function RouteLoadFailure() {
+/**
+ * Root `errorElement` (#153): a screen that threw while rendering, instead of
+ * React Router's default (English) error screen. It replaces RootLayout, so it
+ * brings the frame itself; "home" leaves a screen that keeps failing.
+ */
+export function RouteErrorPage() {
+  return (
+    <MobileFrame>
+      <RouteLoadFailure home />
+    </MobileFrame>
+  )
+}
+
+function RouteLoadFailure({ home = false }: { home?: boolean }) {
   const { t } = useTranslation()
   return (
     <PageBody>
@@ -41,6 +54,11 @@ function RouteLoadFailure() {
         <Button variant="secondary" onClick={() => window.location.reload()}>
           {t('common.reloadPage')}
         </Button>
+        {home && (
+          <ButtonLink variant="text" to="/">
+            {t('notFound.home')}
+          </ButtonLink>
+        )}
       </Stack>
     </PageBody>
   )

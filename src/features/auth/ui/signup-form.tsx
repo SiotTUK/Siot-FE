@@ -36,6 +36,10 @@ const schema = z
   .superRefine(refinePasswordPair)
 type Values = z.input<typeof schema>
 
+/** Addresses compare the way the server keeps them: trimmed, lower-cased. */
+const sameAddress = (a: string, b: string) =>
+  a.trim().toLowerCase() === b.trim().toLowerCase()
+
 /**
  * M02b: email → 6-digit code → password → signup (logged in, onboarded=false).
  * `verifiedEmail` is the address the server confirmed; the email field locks then.
@@ -46,8 +50,9 @@ export function SignupForm() {
   const startSession = useStartSession()
   const [sentEmail, setSentEmail] = useState<string>()
   const [verifiedEmail, setVerifiedEmail] = useState<string>()
-  const [resendAt, setResendAt] = useState<number>()
-  const resendSeconds = useCountdown(resendAt)
+  // #157: the BE limits resends per address, so the wait belongs to the
+  // address the code went to; a corrected address can get a code at once.
+  const [resend, setResend] = useState<{ email: string; at: number }>()
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
@@ -55,6 +60,9 @@ export function SignupForm() {
   })
   const { register, getValues, setError, clearErrors, formState } = form
   const email = useWatch({ control: form.control, name: 'email' })
+  const resendSeconds = useCountdown(
+    resend && sameAddress(resend.email, email) ? resend.at : undefined,
+  )
   // M-02: the address the server said is free (lower-cased). Editing clears it.
   const [availableEmail, setAvailableEmail] = useState<string>()
 
@@ -83,7 +91,10 @@ export function SignupForm() {
     onSuccess: (result, { email }) => {
       setSentEmail(email)
       setVerifiedEmail(undefined)
-      setResendAt(Date.now() + result.resendAvailableInSeconds * 1000)
+      setResend({
+        email,
+        at: Date.now() + result.resendAvailableInSeconds * 1000,
+      })
       form.setValue('code', '')
       clearErrors(['email', 'code'])
     },
@@ -152,7 +163,9 @@ export function SignupForm() {
           inputMode="email"
           autoComplete="email"
           placeholder={t('signup.emailPlaceholder')}
-          readOnly={verified}
+          // Locked while a code is sent or checked, so the answer always
+          // belongs to the address on screen (#157).
+          readOnly={verified || send.isPending || confirm.isPending}
           error={msg(errors.email?.message)}
           help={
             sentEmail

@@ -15,7 +15,8 @@ const languageKey = 'siot:language'
 const chosenBeforeLoginKey = 'siot:language-chosen'
 
 export function isLanguage(value: unknown): value is Language {
-  return typeof value === 'string' && value in languages
+  // Own keys only: `in` also accepts inherited names such as "toString" (#154).
+  return typeof value === 'string' && Object.hasOwn(languages, value)
 }
 
 type StorageKind = 'localStorage' | 'sessionStorage'

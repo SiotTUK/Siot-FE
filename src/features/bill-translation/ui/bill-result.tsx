@@ -38,9 +38,16 @@ import styles from './bill.module.css'
 export function BillResult({ memberId, id }: { memberId: number; id: number }) {
   const { t } = useTranslation()
   const query = useBill(memberId, id)
-  const itemTitle =
-    query.data?.summary?.what || query.data?.taxType || undefined
-  useDocumentTitle(itemTitle, t('bill.result'))
+  // The document type, not the AI summary sentence (`summary.what`): titles
+  // stay short and keep the bill's contents out of tabs and browser history.
+  // `taxType` is Korean in every language.
+  const documentType = query.data?.documentType
+  useDocumentTitle(
+    documentType && documentType !== 'OTHER'
+      ? t(`bill.type.${documentType}`)
+      : undefined,
+    t('bill.result'),
+  )
   return (
     <QueryState query={query}>
       {query.data && (

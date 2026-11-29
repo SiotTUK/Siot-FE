@@ -25,6 +25,15 @@ export function formatDocumentTitle(
   return segments.join(' · ')
 }
 
+/**
+ * What a route change reads out: the document title without the trailing
+ * brand ("Item · Screen"), or the brand alone when that is all there is.
+ */
+export function announcementText(title: string, brand: string) {
+  const suffix = ` · ${brand.trim()}`
+  return title.endsWith(suffix) ? title.slice(0, -suffix.length) : title
+}
+
 /** Extracts the deepest route's `handle.titleKey` from React Router matches. */
 export function routeTitleKey(
   matches: readonly { handle?: unknown }[],

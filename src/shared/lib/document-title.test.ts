@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { formatDocumentTitle, routeTitleKey } from './document-title'
+import {
+  announcementText,
+  formatDocumentTitle,
+  routeTitleKey,
+} from './document-title'
 
 describe('formatDocumentTitle', () => {
   it('joins screen name and brand across languages', () => {
@@ -33,6 +37,18 @@ describe('formatDocumentTitle', () => {
     expect(formatDocumentTitle('웰컴시흥', '생활 안내', '생활 안내')).toBe(
       '생활 안내 · 웰컴시흥',
     )
+  })
+})
+
+describe('announcementText', () => {
+  it('reads the item and screen without the brand', () => {
+    expect(
+      announcementText('외국인등록 · 할 일 상세 · 웰컴시흥', '웰컴시흥'),
+    ).toBe('외국인등록 · 할 일 상세')
+    expect(announcementText('Home · Welcome Siheung', 'Welcome Siheung')).toBe(
+      'Home',
+    )
+    expect(announcementText('웰컴시흥', '웰컴시흥')).toBe('웰컴시흥')
   })
 })
 

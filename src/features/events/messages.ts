@@ -175,7 +175,7 @@ export const eventMessages = defineMessages({
       share: 'Share',
       shareCopied: 'Link copied.',
       shareManual: 'Copy the link below.',
-      ask: 'Ask the $t(nav.chat) about this event',
+      ask: 'Ask the $t(nav.chat)',
       askDraft: 'Tell me about the event “{{title}}”.',
       intro: 'About',
       recommended: 'For you',
